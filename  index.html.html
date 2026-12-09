@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="خزينة" />
+  <meta name="theme-color" content="#0f5132" />
+  <title>خزينة - إدارة الأموال والزكاة</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-2: #f8faf9;
+      --primary: #0f5132;
+      --primary-dark: #093621;
+      --primary-light: #e6f3ec;
+      --accent: #c77d14;
+      --accent-light: #fef5e6;
+      --danger: #b42318;
+      --danger-light: #fef3f2;
+      --text: #101828;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-hidden {
+      display: none !important;
+    }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 60%, #166534 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .lock-top {
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .lock-badge {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .lock-subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .user-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-width: 340px;
+      width: 100%;
+      margin: 12px auto 0;
+    }
+
+    .user-chip {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .user-chip.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .lock-error {
+      min-height: 22px;
+      text-align: center;
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 14px 0 6px;
+    }
+
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: #fff;
+      border-color: #fff;
+      transform: scale(1.1);
+    }
+
+    .keypad {
+      max-width: 320px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .key-btn {
+      height: 60px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .key-btn:active {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(0.96);
+    }
+
+    .key-btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .pass-box {
+      max-width: 340px;
+      width: 100%;
+      margin: 12px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .pass-input::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .lock-actions {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 340px;
+      width: 100%;
+      margin: 8px auto 0;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Main App */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .sync-pill.online {
+      background: #16a34a;
+      border-color: #86efac;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(22, 163, 74, 0.45);
+    }
+
+    .sync-pill.offline {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45);
+    }
+
+    .sync-pill.syncing {
+      background: #d97706;
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .market-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f0fdf4;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecdca;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    .base-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .base-bar select {
+      background: #fff;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-total {
+      background: linear-gradient(135deg, #f0fdf4, #ffffff);
+      border: 1px solid #bbf7d0;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hero-amount {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+
+    .hero-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-box .k {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-box .v {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .zakat-box {
+      margin-top: 12px;
+      background: var(--accent-light);
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .zakat-title {
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 6px;
+      font-size: 14.5px;
+    }
+
+    .breakdown-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .breakdown-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--surface-2);
+    }
+
+    .breakdown-item .name {
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .breakdown-item .orig {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .breakdown-item .conv {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Filters & Entries */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .entry-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .entry-amount {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--primary);
+      text-align: left;
+    }
+
+    .entry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge.neutral {
+      background: #f2f4f7;
+      color: #344054;
+    }
+
+    .badge.warn {
+      background: var(--accent-light);
+      color: #92400e;
+    }
+
+    .entry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f2f4f7;
+      align-items: center;
+    }
+
+    .quick-delta-input {
+      width: 95px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+
+    /* Chat */
+    .chat-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chat-messages {
+      max-height: 410px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .msg-bubble {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      word-break: break-word;
+      box-shadow: 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+
+    .msg-bubble.mine {
+      align-self: flex-start;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bubble.theirs {
+      align-self: flex-end;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      opacity: 0.8;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .msg-text {
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .chat-composer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-composer input {
+      flex: 1;
+    }
+
+    /* Rates & Settings */
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .live-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.55);
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lock / Setup Screen -->
+  <div id="lockScreen">
+    <div class="lock-top">
+      <div class="lock-badge">🔐</div>
+      <h2 id="lockTitle" class="lock-title">خزينة</h2>
+      <p id="lockSubtitle" class="lock-subtitle">اختر الحساب وأدخل كلمة السر الخاصة به</p>
+
+      <div class="user-switcher" role="group" aria-label="اختيار الحساب">
+        <button type="button" id="userChip_molham" class="user-chip active" onclick="selectUser('molham')">ملهم بريخان</button>
+        <button type="button" id="userChip_mohammad" class="user-chip" onclick="selectUser('mohammad')">محمد بريخان</button>
+      </div>
+
+      <div id="lockError" class="lock-error"></div>
+    </div>
+
+    <div id="pinModeContainer">
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="keypad">
+        <button type="button" class="key-btn" onclick="pressPin('1')">1</button>
+        <button type="button" class="key-btn" onclick="pressPin('2')">2</button>
+        <button type="button" class="key-btn" onclick="pressPin('3')">3</button>
+        <button type="button" class="key-btn" onclick="pressPin('4')">4</button>
+        <button type="button" class="key-btn" onclick="pressPin('5')">5</button>
+        <button type="button" class="key-btn" onclick="pressPin('6')">6</button>
+        <button type="button" class="key-btn" onclick="pressPin('7')">7</button>
+        <button type="button" class="key-btn" onclick="pressPin('8')">8</button>
+        <button type="button" class="key-btn" onclick="pressPin('9')">9</button>
+        <button type="button" class="key-btn ghost" onclick="togglePassMode()">كلمة مرور</button>
+        <button type="button" class="key-btn" onclick="pressPin('0')">0</button>
+        <button type="button" class="key-btn ghost" onclick="backspacePin()">⌫ حذف</button>
+      </div>
+    </div>
+
+    <div id="passModeContainer" class="pass-box app-hidden">
+      <input id="textPassInput" type="password" class="pass-input" placeholder="أدخل كلمة المرور النصية..." />
+      <button type="button" class="btn btn-accent" onclick="submitTextPass()">تأكيد الدخول</button>
+      <button type="button" class="link-btn" onclick="togglePassMode()">العودة إلى رمز PIN (4 أرقام)</button>
+    </div>
+
+    <div class="lock-actions">
+      <button id="skipLockBtn" type="button" class="link-btn app-hidden" onclick="skipPassSetup()">الدخول مؤقتاً بدون كلمة سر الآن</button>
+      <button id="resetLockBtn" type="button" class="link-btn app-hidden" onclick="resetPasscodePrompt()">إعادة ضبط قفل هذا الحساب فقط</button>
+    </div>
+  </div>
+
+  <!-- Main Application -->
+  <div id="mainApp" class="container app-hidden">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <h1 id="appHeaderTitle">خزينة • ملهم بريخان</h1>
+          <p id="appHeaderSubtitle">حساب مستقل ومشفر محلياً وسحابياً للزكاة والأموال</p>
+          <div class="status-row">
+            <div id="syncStatusPill" class="sync-pill online">🟢 متصل ومتزامن تلقائياً</div>
+            <div id="marketStatusPill" class="market-pill">📈 الأسعار: بانتظار التحديث</div>
+          </div>
+        </div>
+        <div class="header-btns">
+          <button type="button" class="btn btn-accent" onclick="openEntryModal()">+ بند جديد</button>
+          <button type="button" class="btn btn-light" onclick="lockAppNow()">🔒 تبديل / قفل</button>
+        </div>
+      </div>
+
+      <div class="base-bar">
+        <span>عملة التقييم الموحدة للإجمالي والزكاة:</span>
+        <select id="baseCurrencySelect" onchange="changeBaseCurrency(this.value)">
+          <option value="USD">دولار أمريكي (USD)</option>
+          <option value="EGP">جنيه مصري (EGP)</option>
+          <option value="SYP">ليرة سورية (SYP)</option>
+          <option value="EUR">يورو (EUR)</option>
+          <option value="TRY">ليرة تركية (TRY)</option>
+          <option value="GOLD_24">ذهب عيار 24 (جرام)</option>
+          <option value="GOLD_21">ذهب عيار 21 (جرام)</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 لوحة الإحصائيات والزكاة</button>
+      <button type="button" class="tab-btn" data-tab="entries" onclick="switchTab('entries')">📋 سجل التبنيدات</button>
+      <button type="button" class="tab-btn" data-tab="chat" onclick="switchTab('chat')">💬 المحادثة</button>
+      <button type="button" class="tab-btn" data-tab="rates" onclick="switchTab('rates')">💱 الأسعار والأماكن</button>
+      <button type="button" class="tab-btn" data-tab="security" onclick="switchTab('security')">🛡️ الحماية والنسخ</button>
+    </div>
+
+    <!-- Tab 1: Dashboard -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="card hero-total">
+        <div class="hero-label">إجمالي الثروة الكلي المُقوّم</div>
+        <div id="heroTotalAmount" class="hero-amount">0.00</div>
+        <div id="heroTotalSub" class="hero-sub">يشمل جميع العملات والذهب في كافة المواقع حسب الأسعار المسجلة</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="k">الوعاء الخاضع للزكاة</div>
+            <div id="zakatEligibleAmount" class="v">0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">عدد التبنيدات</div>
+            <div id="entriesCountStat" class="v">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">نصاب الزكاة للمعلومة (85 جم عيار 24)</div>
+            <div id="nisabAmountStat" class="v">0.00</div>
+          </div>
+        </div>
+
+        <div class="zakat-box">
+          <div id="zakatStatusTitle" class="zakat-title">حساب الزكاة السنوية (2.6%)</div>
+          <div id="zakatDueText" style="font-size:18px;font-weight:800;">0.00</div>
+          <div id="zakatNoteText" style="font-size:12.5px;margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">توزيع الأرصدة حسب العملة والذهب</h3>
+        <div id="currencyBreakdown" class="breakdown-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">توزيع الأرصدة حسب المكان والجهة</h3>
+        <div id="locationBreakdown" class="breakdown-list"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Entries -->
+    <section id="tab-entries" class="tab-panel app-hidden">
+      <div class="card">
+        <div class="filters">
+          <input id="searchInput" type="text" placeholder="بحث في التبنيدات أو البنك أو الشخص..." oninput="renderEntries()" />
+          <select id="filterCurrency" onchange="renderEntries()">
+            <option value="ALL">كل العملات والذهب</option>
+            <option value="EGP">جنيه مصري (EGP)</option>
+            <option value="SYP">ليرة سورية (SYP)</option>
+            <option value="USD">دولار أمريكي (USD)</option>
+            <option value="GOLD_24">ذهب عيار 24 (جرام)</option>
+            <option value="GOLD_21">ذهب عيار 21 (جرام)</option>
+            <option value="EUR">يورو (EUR)</option>
+            <option value="TRY">ليرة تركية (TRY)</option>
+          </select>
+          <select id="filterLocation" onchange="renderEntries()">
+            <option value="ALL">كل الأماكن والجهات</option>
+          </select>
+        </div>
+        <div id="entriesList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Shared Chat between Molham & Mohammad -->
+    <section id="tab-chat" class="tab-panel app-hidden">
+      <div class="card">
+        <div class="chat-header-bar">
+          <div>
+            <h3 style="margin:0;font-size:16px;">محادثة ملهم بريخان و محمد بريخان</h3>
+            <div id="chatActiveSenderHint" style="font-size:12px;color:var(--muted);">أنت ترسل باسم: ملهم بريخان</div>
+          </div>
+          <div class="row-flex">
+            <button type="button" class="btn btn-outline btn-sm" onclick="pullChatMessages(false)">🔄 تحديث</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearChatMessages()">مسح المحادثة</button>
+          </div>
+        </div>
+
+        <div id="chatMessagesList" class="chat-messages">
+          <div class="empty-state">لا توجد رسائل بعد. ابدأ المحادثة بالأسفل.</div>
+        </div>
+
+        <form class="chat-composer" onsubmit="sendChatMessage(event)">
+          <input id="chatMessageInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">إرسال</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 4: Rates & Locations -->
+    <section id="tab-rates" class="tab-panel app-hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:16px;">أسعار الصرف والذهب (مقابل 1 دولار أمريكي USD)</h3>
+        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">يتم تحديث العملات العالمية تلقائياً عند وجود إنترنت، ويمكنك دائماً تعديل أي رقم يدوياً أو ضبط الليرة السورية حسب السوق الفعلي.</p>
+
+        <div class="live-box">
+          <div>
+            <div style="font-size:13px;font-weight:800;">التحديث المباشر للأسعار العالمية</div>
+            <div id="lastMarketUpdateText" style="font-size:12px;color:var(--muted);">آخر تحديث: لم يتم بعد</div>
+          </div>
+          <div class="row-flex">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12.5px;color:var(--text);">
+              <input id="autoFetchMarketCheckbox" type="checkbox" checked style="width:auto;" onchange="toggleAutoMarketFetch(this.checked)" />
+              <span>تحديث تلقائي كل 15 دقيقة</span>
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fetchLiveMarketRates(false)">🌐 تحديث الآن</button>
+          </div>
+        </div>
+
+        <div class="rates-grid">
+          <div class="form-group">
+            <label>جنيه مصري (1 USD = ? EGP)</label>
+            <input id="rate_EGP" type="number" step="any" />
+          </div>
+          <div class="form-group">
+            <label>ليرة سورية (1 USD = ? SYP — يدوي/سوق)</label>
+            <input id="rate_SYP" type="number" step="any" />
+          </div>
+          <div class="form-group">
+            <label>يورو (1 USD = ? EUR)</label>
+            <input id="rate_EUR" type="number" step="any" />
+          </div>
+          <div class="form-group">
+            <label>ليرة تركية (1 USD = ? TRY)</label>
+            <input id="rate_TRY" type="number" step="any" />
+          </div>
+          <div class="form-group">
+            <label>سعر جرام الذهب عيار 24 (بالدولار)</label>
+            <input id="rate_GOLD_24" type="number" step="any" />
+          </div>
+          <div class="form-group">
+            <label>سعر جرام الذهب عيار 21 (بالدولار)</label>
+            <input id="rate_GOLD_21" type="number" step="any" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveRatesFromForm()">حفظ الأسعار وتحديث الحسابات</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">إضافة مكان أو جهة جديدة</h3>
+        <div class="row-flex">
+          <input id="newLocationName" type="text" placeholder="مثال: سوريا - بنك البركة، أو مصر - خزنة المكتب..." style="flex:2;min-width:180px;" />
+          <select id="newLocationGroup" style="flex:1;min-width:130px;">
+            <option value="مصر">مصر</option>
+            <option value="سوريا">سوريا</option>
+            <option value="أمانة / أشخاص">أمانة / أشخاص</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+          <button type="button" class="btn btn-primary" onclick="addCustomLocation()">إضافة مكان</button>
+        </div>
+        <div id="locationsTags" class="entry-meta" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Security & Backup -->
+    <section id="tab-security" class="tab-panel app-hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">المزامنة السحابية المستقلة (Firebase)</h3>
+        <p id="cloudSyncDetails" style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">
+          الرابط: https://alameen-chek-default-rtdb.asia-southeast1.firebasedatabase.app/
+        </p>
+        <div class="form-group">
+          <label>معرّف الخزينة السحابي الخاص بهذا الحساب (Vault ID)</label>
+          <input id="cloudVaultIdInput" type="text" placeholder="مثال: vault_molham_b" />
+        </div>
+        <div class="row-flex">
+          <button type="button" class="btn btn-primary" onclick="saveVaultIdAndSync()">حفظ المعرّف ومزامنة الآن</button>
+          <button type="button" class="btn btn-outline" onclick="manualCloudSync()">🔄 تحديث فوري</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">كلمة السر وقفل هذا الحساب</h3>
+        <p id="securityStatusText" style="margin:0 0 12px;font-size:13px;color:var(--muted);"></p>
+        <div class="row-flex">
+          <button type="button" class="btn btn-primary" onclick="openPassChangeModal()">تعيين / تغيير كلمة السر أو PIN</button>
+          <button type="button" class="btn btn-outline" onclick="lockAppNow()">قفل / تبديل الحساب</button>
+          <button type="button" class="btn btn-danger" onclick="disablePasscode()">إلغاء كلمة السر</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">النسخ الاحتياطي وتصدير البيانات</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">احفظ نسخة احتياطية بانتظام في iCloud Drive أو الملفات، أو صدّر ملف CSV للمراجعة السنوية.</p>
+        <div class="row-flex">
+          <button type="button" class="btn btn-primary" onclick="exportJSON()">⬇️ نسخة احتياطية (JSON)</button>
+          <button type="button" class="btn btn-outline" onclick="exportCSV()">📄 تقرير (CSV)</button>
+          <label class="btn btn-outline" style="margin:0;cursor:pointer;">
+            ⬆️ استعادة نسخة (JSON)
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">إدارة بيانات هذا الحساب</h3>
+        <div class="row-flex">
+          <button type="button" class="btn btn-outline" onclick="loadSampleData()">تحميل بيانات تجريبية</button>
+          <button type="button" class="btn btn-danger" onclick="clearAllEntries()">مسح جميع التبنيدات</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Entry Modal -->
+  <div id="entryModal" class="modal-backdrop app-hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="entryModalTitle">إضافة تبنيدة جديدة</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeEntryModal()">✕</button>
+      </div>
+
+      <form id="entryForm" onsubmit="saveEntry(event)">
+        <input type="hidden" id="editEntryId" />
+
+        <div class="form-group">
+          <label>اسم التبنيدة / الوصف *</label>
+          <input id="entryTitle" type="text" required placeholder="مثال: مدخرات البيت في مصر، أو مبلغ عند والدي في الشام..." />
+        </div>
+
+        <div class="row-flex">
+          <div class="form-group" style="flex:1;min-width:140px;">
+            <label>المبلغ أو الوزن (جرام للذهب) *</label>
+            <input id="entryAmount" type="number" step="any" min="0" required placeholder="0.00" />
+          </div>
+          <div class="form-group" style="flex:1;min-width:140px;">
+            <label>العملة / العيار *</label>
+            <select id="entryCurrency">
+              <option value="EGP">جنيه مصري (EGP)</option>
+              <option value="SYP">ليرة سورية (SYP)</option>
+              <option value="USD">دولار أمريكي (USD)</option>
+              <option value="GOLD_24">ذهب عيار 24 (جرام)</option>
+              <option value="GOLD_21">ذهب عيار 21 (جرام)</option>
+              <option value="EUR">يورو (EUR)</option>
+              <option value="TRY">ليرة تركية (TRY)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>المكان أو الجهة *</label>
+          <select id="entryLocation"></select>
+        </div>
+
+        <div class="form-group">
+          <label>اسم البنك أو الشخص (اختياري للتوضيح)</label>
+          <input id="entryHolder" type="text" placeholder="مثال: البنك التجاري الدولي، والدي، صديقي أبو أحمد..." />
+        </div>
+
+        <div class="form-group">
+          <label>ملاحظات إضافية</label>
+          <textarea id="entryNotes" rows="2" placeholder="أي تفاصيل إضافية أو تاريخ إيداع..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input id="entryZakatEligible" type="checkbox" checked style="width:auto;" />
+            <span>يدخل ضمن وعاء حساب الزكاة السنوية</span>
+          </label>
+        </div>
+
+        <div class="row-flex" style="justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="closeEntryModal()">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ التبنيدة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Password Setup Modal -->
+  <div id="passModal" class="modal-backdrop app-hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="passModalTitle">تعيين أو تغيير كلمة السر</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePassModal()">✕</button>
+      </div>
+      <div id="currentPassGroup" class="form-group app-hidden">
+        <label>كلمة السر الحالية للحساب *</label>
+        <input id="currentPassInput" type="password" placeholder="أدخل كلمة السر الحالية..." />
+      </div>
+      <div class="form-group">
+        <label>نوع القفل</label>
+        <select id="newPassType">
+          <option value="pin">رمز PIN (4 أرقام)</option>
+          <option value="text">كلمة مرور نصية</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>كلمة السر / الرمز الجديد</label>
+        <input id="newPassValue" type="password" placeholder="أدخل 4 أرقام أو كلمة مرور..." />
+      </div>
+      <div class="form-group">
+        <label>تأكيد كلمة السر / الرمز</label>
+        <input id="confirmPassValue" type="password" placeholder="أعد إدخال الرمز أو الكلمة..." />
+      </div>
+      <div class="row-flex" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closePassModal()">إلغاء</button>
+        <button type="button" class="btn btn-primary" onclick="saveNewPasscode()">حفظ كلمة السر</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_BASE_URL = "https://alameen-chek-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ACTIVE_USER_KEY = "khazeena_active_user_v1";
+    const AUTO_MARKET_KEY = "khazeena_auto_market_v1";
+    const CHAT_STORAGE_KEY = "khazeena_chat_v1";
+    const ZAKAT_RATE = 0.026;
+
+    const USERS = {
+      molham: {
+        id: "molham",
+        name: "ملهم بريخان",
+        defaultVaultId: "vault_molham_b"
+      },
+      mohammad: {
+        id: "mohammad",
+        name: "محمد بريخان",
+        defaultVaultId: "vault_mohammad_b"
+      }
+    };
+
+    const CURRENCY_LABELS = {
+      USD: "دولار أمريكي (USD)",
+      EGP: "جنيه مصري (EGP)",
+      SYP: "ليرة سورية (SYP)",
+      EUR: "يورو (EUR)",
+      TRY: "ليرة تركية (TRY)",
+      GOLD_24: "ذهب عيار 24 (جرام)",
+      GOLD_21: "ذهب عيار 21 (جرام)"
+    };
+
+    const CURRENCY_SHORT = {
+      USD: "USD",
+      EGP: "EGP",
+      SYP: "SYP",
+      EUR: "EUR",
+      TRY: "TRY",
+      GOLD_24: "جم 24k",
+      GOLD_21: "جم 21k"
+    };
+
+    const DEFAULT_LOCATIONS = [
+      { id: "loc_eg_home", name: "مصر - في البيت", group: "مصر" },
+      { id: "loc_eg_bank", name: "مصر - في البنك", group: "مصر" },
+      { id: "loc_sy_home", name: "سوريا - في البيت", group: "سوريا" },
+      { id: "loc_sy_bank", name: "سوريا - في البنك", group: "سوريا" },
+      { id: "loc_sy_dad", name: "سوريا - مع والدي", group: "أمانة / أشخاص" },
+      { id: "loc_sy_friend", name: "سوريا - مع صديق", group: "أمانة / أشخاص" }
+    ];
+
+    let currentUserId = getStoredUserId();
+
+    function getStoredUserId() {
+      const u = localStorage.getItem(ACTIVE_USER_KEY);
+      return USERS[u] ? u : "molham";
+    }
+
+    function getUserObj(userId = currentUserId) {
+      return USERS[userId] || USERS.molham;
+    }
+
+    function storageKeyForUser(userId = currentUserId) {
+      return `khazeena_vault_v1_${userId}`;
+    }
+
+    function authKeyForUser(userId = currentUserId) {
+      return `khazeena_auth_v1_${userId}`;
+    }
+
+    function vaultIdKeyForUser(userId = currentUserId) {
+      return `khazeena_firebase_vault_id_${userId}`;
+    }
+
+    function getChatEndpoint() {
+      return `${FIREBASE_BASE_URL}/khazeena_chat/shared_molham_mohammad.json`;
+    }
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playKeySound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(560, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.065);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.07);
+      } catch (e) {}
+    }
+
+    function playDepositSound() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = ctx.currentTime + idx * 0.08;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.17);
+        });
+      } catch (e) {}
+    }
+
+    function defaultState() {
+      return {
+        owner: getUserObj().name,
+        baseCurrency: "USD",
+        rates: {
+          USD: 1,
+          EGP: 54.0,
+          SYP: 13000,
+          EUR: 0.92,
+          TRY: 51.07,
+          GOLD_24: 121.8,
+          GOLD_21: 106.58
+        },
+        marketUpdatedAt: "",
+        locations: JSON.parse(JSON.stringify(DEFAULT_LOCATIONS)),
+        entries: [],
+        lastModified: 0
+      };
+    }
+
+    function normalizeState(parsed) {
+      const base = defaultState();
+      if (!parsed || typeof parsed !== "object") return base;
+      return {
+        ...base,
+        ...parsed,
+        owner: getUserObj().name,
+        rates: { ...base.rates, ...(parsed.rates || {}) },
+        marketUpdatedAt: typeof parsed.marketUpdatedAt === "string" ? parsed.marketUpdatedAt : "",
+        locations: Array.isArray(parsed.locations) && parsed.locations.length
+          ? parsed.locations
+          : JSON.parse(JSON.stringify(DEFAULT_LOCATIONS)),
+        entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+        lastModified: Number(parsed.lastModified) || 0
+      };
+    }
+
+    function loadLocalChat() {
+      try {
+        const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && Array.isArray(parsed.messages)) {
+          return {
+            messages: parsed.messages,
+            updatedAt: Number(parsed.updatedAt) || 0
+          };
+        }
+      } catch (e) {}
+      return { messages: [], updatedAt: 0 };
+    }
+
+    function saveLocalChat() {
+      try {
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatState));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let chatState = loadLocalChat();
+    let pinBuffer = "";
+    let passMode = "pin";
+    let lockPurpose = "unlock";
+    let tempSetupSecret = "";
+    let failedAttempts = 0;
+    let isUnlocked = false;
+    let syncTimer = null;
+    let autoSyncInterval = null;
+    let marketInterval = null;
+    let isSyncBusy = false;
+    let isMarketBusy = false;
+    let isChatBusy = false;
+
+    function selectUser(userId) {
+      if (!USERS[userId]) return;
+      playKeySound();
+      currentUserId = userId;
+      localStorage.setItem(ACTIVE_USER_KEY, userId);
+      state = loadState();
+      failedAttempts = 0;
+      updateUserChipsUI();
+      initLockScreen();
+    }
+
+    function updateUserChipsUI() {
+      Object.keys(USERS).forEach(uid => {
+        const chip = document.getElementById("userChip_" + uid);
+        if (chip) chip.classList.toggle("active", uid === currentUserId);
+      });
+      const u = getUserObj();
+      const h1 = document.getElementById("appHeaderTitle");
+      if (h1) h1.textContent = `خزينة • ${u.name}`;
+      const hint = document.getElementById("chatActiveSenderHint");
+      if (hint) hint.textContent = `أنت ترسل باسم: ${u.name}`;
+    }
+
+    function renderChatMessages() {
+      const listEl = document.getElementById("chatMessagesList");
+      if (!listEl) return;
+      const msgs = Array.isArray(chatState.messages) ? chatState.messages : [];
+      if (!msgs.length) {
+        listEl.innerHTML = `<div class="empty-state">لا توجد رسائل بعد. ابدأ المحادثة بين ملهم بريخان و محمد بريخان.</div>`;
+        return;
+      }
+      const wasNearBottom = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 90;
+      listEl.innerHTML = msgs.map(m => {
+        const isMine = m.senderId === currentUserId;
+        const senderName = m.senderName || (USERS[m.senderId]?.name) || "مستخدم";
+        const timeText = m.createdAt ? formatChatTime(m.createdAt) : "";
+        return `
+          <div class="msg-bubble ${isMine ? "mine" : "theirs"}">
+            <div class="msg-meta">
+              <span>${escapeHtml(senderName)}</span>
+              <span>${escapeHtml(timeText)}</span>
+            </div>
+            <div class="msg-text">${escapeHtml(m.text || "")}</div>
+          </div>
+        `;
+      }).join("");
+      if (wasNearBottom) {
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+    }
+
+    function formatChatTime(isoOrTs) {
+      const d = new Date(isoOrTs);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function pushChatMessages() {
+      saveLocalChat();
+      if (!navigator.onLine) return;
+      try {
+        const payload = {
+          messages: chatState.messages,
+          updatedAt: Number(chatState.updatedAt) || Date.now()
+        };
+        await fetch(getChatEndpoint(), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    async function pullChatMessages(silent = true) {
+      if (!navigator.onLine || isChatBusy) return;
+      isChatBusy = true;
+      try {
+        const res = await fetch(getChatEndpoint(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.messages)) {
+          const remoteTs = Number(remote.updatedAt) || 0;
+          const localTs = Number(chatState.updatedAt) || 0;
+          if (remoteTs >= localTs || (!chatState.messages.length && remote.messages.length)) {
+            chatState = {
+              messages: remote.messages,
+              updatedAt: remoteTs || Date.now()
+            };
+            saveLocalChat();
+            if (isUnlocked) renderChatMessages();
+          } else if (localTs > remoteTs && chatState.messages.length) {
+            await pushChatMessages();
+          }
+        } else if (!silent && isUnlocked) {
+          renderChatMessages();
+        }
+      } catch (e) {}
+      finally {
+        isChatBusy = false;
+      }
+    }
+
+    async function sendChatMessage(ev) {
+      ev.preventDefault();
+      if (!isUnlocked) return;
+      const inp = document.getElementById("chatMessageInput");
+      const text = (inp.value || "").trim();
+      if (!text) return;
+
+      const u = getUserObj();
+      const msg = {
+        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        senderId: currentUserId,
+        senderName: u.name,
+        text,
+        createdAt: new Date().toISOString()
+      };
+
+      chatState.messages = [...(chatState.messages || []), msg];
+      chatState.updatedAt = Date.now();
+      inp.value = "";
+      renderChatMessages();
+      const listEl = document.getElementById("chatMessagesList");
+      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      playKeySound();
+      await pushChatMessages();
+    }
+
+    async function clearChatMessages() {
+      if (!confirm("هل تريد مسح جميع رسائل المحادثة بين ملهم ومحمد؟")) return;
+      chatState = { messages: [], updatedAt: Date.now() };
+      renderChatMessages();
+      await pushChatMessages();
+    }
+
+    function isAutoMarketEnabled() {
+      const raw = localStorage.getItem(AUTO_MARKET_KEY);
+      return raw === null ? true : raw === "true";
+    }
+
+    function toggleAutoMarketFetch(enabled) {
+      localStorage.setItem(AUTO_MARKET_KEY, enabled ? "true" : "false");
+      if (enabled && isUnlocked) {
+        fetchLiveMarketRates(false);
+      }
+    }
+
+    function updateMarketStatusUI() {
+      const pill = document.getElementById("marketStatusPill");
+      const lastEl = document.getElementById("lastMarketUpdateText");
+      const chk = document.getElementById("autoFetchMarketCheckbox");
+      if (chk) chk.checked = isAutoMarketEnabled();
+
+      if (state.marketUpdatedAt) {
+        const d = new Date(state.marketUpdatedAt);
+        const timeStr = isNaN(d.getTime())
+          ? state.marketUpdatedAt
+          : d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+        if (pill) pill.textContent = `📈 الأسعار محدثة (${timeStr})`;
+        if (lastEl) lastEl.textContent = `آخر تحديث تلقائي: ${isNaN(d.getTime()) ? state.marketUpdatedAt : d.toLocaleString("ar-EG")}`;
+      } else {
+        if (pill) pill.textContent = "📈 الأسعار: محلية / يدوية";
+        if (lastEl) lastEl.textContent = "آخر تحديث: لم يتم سحب الأسعار العالمية بعد";
+      }
+    }
+
+    async function fetchLiveMarketRates(silent = true) {
+      if (!navigator.onLine || isMarketBusy) return;
+      isMarketBusy = true;
+      try {
+        const pill = document.getElementById("marketStatusPill");
+        if (pill && !silent) pill.textContent = "📈 جاري جلب الأسعار العالمية...";
+
+        let fetchedRates = null;
+
+        try {
+          const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.result === "success" && json.rates) {
+              fetchedRates = json.rates;
+            }
+          }
+        } catch (e) {}
+
+        if (!fetchedRates) {
+          try {
+            const res2 = await fetch("https://api.frankfurter.app/latest?from=USD&to=EGP,EUR,TRY", { cache: "no-store" });
+            if (res2.ok) {
+              const json2 = await res2.json();
+              if (json2 && json2.rates) {
+                fetchedRates = json2.rates;
+              }
+            }
+          } catch (e) {}
+        }
+
+        let changed = false;
+        if (fetchedRates) {
+          if (Number(fetchedRates.EGP) > 0) {
+            state.rates.EGP = Number(Number(fetchedRates.EGP).toFixed(4));
+            changed = true;
+          }
+          if (Number(fetchedRates.EUR) > 0) {
+            state.rates.EUR = Number(Number(fetchedRates.EUR).toFixed(4));
+            changed = true;
+          }
+          if (Number(fetchedRates.TRY) > 0) {
+            state.rates.TRY = Number(Number(fetchedRates.TRY).toFixed(4));
+            changed = true;
+          }
+        }
+
+        try {
+          const gRes = await fetch("https://api.gold-api.com/price/XAU", { cache: "no-store" });
+          if (gRes.ok) {
+            const gJson = await gRes.json();
+            const ozPrice = Number(gJson?.price);
+            if (ozPrice > 0) {
+              const gram24 = ozPrice / 31.1034768;
+              state.rates.GOLD_24 = Number(gram24.toFixed(2));
+              state.rates.GOLD_21 = Number((gram24 * (21 / 24)).toFixed(2));
+              changed = true;
+            }
+          }
+        } catch (e) {}
+
+        if (changed) {
+          state.marketUpdatedAt = new Date().toISOString();
+          state.lastModified = Date.now();
+          localStorage.setItem(storageKeyForUser(), JSON.stringify(state));
+          if (isUnlocked) {
+            populateRatesForm();
+            renderDashboard();
+            renderEntries();
+            updateMarketStatusUI();
+          }
+          scheduleCloudPush();
+          if (!silent) {
+            alert("تم تحديث أسعار العملات والذهب العالمية بنجاح.");
+          }
+        } else if (!silent) {
+          alert("تعذر الوصول لمصدر الأسعار المباشرة حالياً، سيتم الإبقاء على الأسعار الحالية.");
+        }
+      } catch (err) {
+        if (!silent) {
+          alert("حدث خطأ أثناء تحديث الأسعار العالمية.");
+        }
+      } finally {
+        isMarketBusy = false;
+        updateMarketStatusUI();
+      }
+    }
+
+    function startMarketAutoLoop() {
+      stopMarketAutoLoop();
+      if (isAutoMarketEnabled()) {
+        fetchLiveMarketRates(true);
+      }
+      marketInterval = setInterval(() => {
+        if (isUnlocked && !document.hidden && isAutoMarketEnabled()) {
+          fetchLiveMarketRates(true);
+        }
+      }, 15 * 60 * 1000);
+    }
+
+    function stopMarketAutoLoop() {
+      if (marketInterval) {
+        clearInterval(marketInterval);
+        marketInterval = null;
+      }
+    }
+
+    function getVaultId() {
+      const saved = (localStorage.getItem(vaultIdKeyForUser()) || "").trim();
+      return saved || getUserObj().defaultVaultId;
+    }
+
+    function getFirebaseEndpoint() {
+      const cleanId = encodeURIComponent(getVaultId().replace(/[^a-zA-Z0-9_-]/g, "_"));
+      return `${FIREBASE_BASE_URL}/khazeena_vaults/${cleanId}.json`;
+    }
+
+    function setSyncStatus(mode, text) {
+      const pill = document.getElementById("syncStatusPill");
+      if (!pill) return;
+      pill.classList.remove("online", "offline", "syncing");
+      if (mode) pill.classList.add(mode);
+      pill.textContent = text;
+    }
+
+    function updateNetworkIndicator() {
+      if (!navigator.onLine) {
+        setSyncStatus("offline", "🔴 لا يوجد اتصال بالإنترنت — محفوظ محلياً");
+      } else {
+        setSyncStatus("online", "🟢 متصل ومتزامن تلقائياً");
+      }
+    }
+
+    function updateCloudSyncUI() {
+      const inp = document.getElementById("cloudVaultIdInput");
+      if (inp) inp.value = getVaultId();
+      const details = document.getElementById("cloudSyncDetails");
+      if (details) {
+        details.textContent = `الحساب: ${getUserObj().name} • المعرّف السحابي: ${getVaultId()}`;
+      }
+    }
+
+    async function pushToCloud() {
+      if (!navigator.onLine) {
+        setSyncStatus("offline", "🔴 لا يوجد اتصال بالإنترنت — محفوظ محلياً");
+        return;
+      }
+      if (isSyncBusy) return;
+      isSyncBusy = true;
+      try {
+        setSyncStatus("syncing", "🟡 جاري حفظ التعديل أونلاين...");
+        const payload = {
+          ...state,
+          owner: getUserObj().name,
+          lastModified: Number(state.lastModified) || Date.now(),
+          syncedAt: new Date().toISOString()
+        };
+        const res = await fetch(getFirebaseEndpoint(), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setSyncStatus("online", "🟢 متصل ومتزامن تلقائياً");
+      } catch (err) {
+        setSyncStatus("offline", "🔴 تعذر الاتصال بالإنترنت أو الخادم");
+      } finally {
+        isSyncBusy = false;
+      }
+    }
+
+    async function pullAndSyncCloud(forcePushIfEmpty = true, silent = false) {
+      if (!navigator.onLine) {
+        setSyncStatus("offline", "🔴 لا يوجد اتصال بالإنترنت — محفوظ محلياً");
+        return;
+      }
+      if (isSyncBusy) return;
+      isSyncBusy = true;
+      try {
+        if (!silent) {
+          setSyncStatus("syncing", "🟡 جاري المزامنة...");
+        }
+        const res = await fetch(getFirebaseEndpoint(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remoteData = await res.json();
+
+        if (remoteData && typeof remoteData === "object") {
+          const remoteNorm = normalizeState(remoteData);
+          const localMod = Number(state.lastModified) || 0;
+          const remoteMod = Number(remoteNorm.lastModified) || 0;
+
+          if (remoteMod > localMod || (!state.entries.length && remoteNorm.entries.length)) {
+            state = remoteNorm;
+            localStorage.setItem(storageKeyForUser(), JSON.stringify(state));
+            if (isUnlocked) renderAll();
+          } else if (localMod > remoteMod && (state.entries.length || Object.keys(remoteData).length)) {
+            isSyncBusy = false;
+            await pushToCloud();
+            return;
+          }
+          setSyncStatus("online", "🟢 متصل ومتزامن تلقائياً");
+        } else if (forcePushIfEmpty && (state.entries.length || state.lastModified > 0)) {
+          isSyncBusy = false;
+          await pushToCloud();
+          return;
+        } else {
+          setSyncStatus("online", "🟢 متصل ومتزامن تلقائياً");
+        }
+      } catch (err) {
+        setSyncStatus("offline", "🔴 تعذر الاتصال بالإنترنت أو الخادم");
+      } finally {
+        isSyncBusy = false;
+      }
+    }
+
+    function startAutoSyncLoop() {
+      stopAutoSyncLoop();
+      updateNetworkIndicator();
+      pullAndSyncCloud(true, false);
+      pullChatMessages(true);
+      autoSyncInterval = setInterval(() => {
+        if (isUnlocked && !document.hidden) {
+          pullAndSyncCloud(true, true);
+          pullChatMessages(true);
+        }
+      }, 4000);
+    }
+
+    function stopAutoSyncLoop() {
+      if (autoSyncInterval) {
+        clearInterval(autoSyncInterval);
+        autoSyncInterval = null;
+      }
+    }
+
+    function scheduleCloudPush() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToCloud();
+      }, 150);
+    }
+
+    async function saveVaultIdAndSync() {
+      const inp = document.getElementById("cloudVaultIdInput");
+      const val = (inp.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+      if (!val) {
+        alert("يرجى إدخال معرّف صحيح للخزينة.");
+        return;
+      }
+      localStorage.setItem(vaultIdKeyForUser(), val);
+      updateCloudSyncUI();
+      await pullAndSyncCloud(true, false);
+      alert("تم تحديث معرّف الخزينة وتفعيل المزامنة التلقائية.");
+    }
+
+    async function manualCloudSync() {
+      await pullAndSyncCloud(true, false);
+      await pullChatMessages(false);
+      renderAll();
+    }
+
+    function loadState(userId = currentUserId) {
+      try {
+        const raw = localStorage.getItem(storageKeyForUser(userId));
+        if (!raw) return defaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      state.lastModified = Date.now();
+      localStorage.setItem(storageKeyForUser(), JSON.stringify(state));
+      scheduleCloudPush();
+    }
+
+    function getAuthConfig(userId = currentUserId) {
+      try {
+        return JSON.parse(localStorage.getItem(authKeyForUser(userId)) || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setAuthConfig(cfg, userId = currentUserId) {
+      if (!cfg) localStorage.removeItem(authKeyForUser(userId));
+      else localStorage.setItem(authKeyForUser(userId), JSON.stringify(cfg));
+    }
+
+    async function hashSecret(str) {
+      const enc = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function initLockScreen() {
+      updateUserChipsUI();
+      const userObj = getUserObj();
+      const auth = getAuthConfig();
+      const titleEl = document.getElementById("lockTitle");
+      const subEl = document.getElementById("lockSubtitle");
+      const skipBtn = document.getElementById("skipLockBtn");
+      const resetBtn = document.getElementById("resetLockBtn");
+      document.getElementById("lockError").textContent = "";
+      pinBuffer = "";
+      tempSetupSecret = "";
+      updatePinDots();
+
+      if (!auth || !auth.hash) {
+        lockPurpose = "setup";
+        titleEl.textContent = `تعيين كلمة سر • ${userObj.name}`;
+        subEl.textContent = "اختر رمز PIN من 4 أرقام خاص بحسابك (أو كلمة مرور نصية)";
+        skipBtn.classList.remove("app-hidden");
+        resetBtn.classList.add("app-hidden");
+      } else {
+        lockPurpose = "unlock";
+        titleEl.textContent = `خزينة • ${userObj.name}`;
+        subEl.textContent = passMode === "pin"
+          ? "أدخل رمز PIN المكون من 4 أرقام للدخول"
+          : "أدخل كلمة المرور النصية للدخول";
+        skipBtn.classList.add("app-hidden");
+        resetBtn.classList.remove("app-hidden");
+      }
+    }
+
+    function showLockScreen() {
+      isUnlocked = false;
+      failedAttempts = 0;
+      stopAutoSyncLoop();
+      stopMarketAutoLoop();
+      document.getElementById("mainApp").classList.add("app-hidden");
+      document.getElementById("lockScreen").classList.remove("app-hidden");
+      initLockScreen();
+    }
+
+    function unlockApp() {
+      isUnlocked = true;
+      failedAttempts = 0;
+      state = loadState();
+      updateUserChipsUI();
+      document.getElementById("lockScreen").classList.add("app-hidden");
+      document.getElementById("mainApp").classList.remove("app-hidden");
+      renderAll();
+      startAutoSyncLoop();
+      startMarketAutoLoop();
+    }
+
+    function lockAppNow() {
+      showLockScreen();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll("#pinDots .pin-dot");
+      dots.forEach((d, idx) => {
+        d.classList.toggle("filled", idx < pinBuffer.length);
+      });
+    }
+
+    function pressPin(digit) {
+      playKeySound();
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(() => handleSecretEntered(pinBuffer, "pin"), 120);
+      }
+    }
+
+    function backspacePin() {
+      playKeySound();
+      if (!pinBuffer.length) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function togglePassMode() {
+      playKeySound();
+      const userObj = getUserObj();
+      const pinBox = document.getElementById("pinModeContainer");
+      const passBox = document.getElementById("passModeContainer");
+      const subEl = document.getElementById("lockSubtitle");
+      document.getElementById("lockError").textContent = "";
+      pinBuffer = "";
+      updatePinDots();
+
+      if (passMode === "pin") {
+        passMode = "text";
+        pinBox.classList.add("app-hidden");
+        passBox.classList.remove("app-hidden");
+        subEl.textContent = lockPurpose === "setup"
+          ? `اكتب كلمة مرور نصية لحساب ${userObj.name}`
+          : `اكتب كلمة المرور النصية لحساب ${userObj.name}`;
+      } else {
+        passMode = "pin";
+        passBox.classList.add("app-hidden");
+        pinBox.classList.remove("app-hidden");
+        subEl.textContent = lockPurpose === "setup"
+          ? `اختر رمز PIN من 4 أرقام لحساب ${userObj.name}`
+          : `أدخل رمز المرور الخاص بحساب ${userObj.name}`;
+      }
+    }
+
+    function submitTextPass() {
+      playKeySound();
+      const val = document.getElementById("textPassInput").value.trim();
+      if (!val) {
+        document.getElementById("lockError").textContent = "يرجى إدخال كلمة المرور أولاً";
+        return;
+      }
+      handleSecretEntered(val, "text");
+      document.getElementById("textPassInput").value = "";
+    }
+
+    async function handleSecretEntered(secret, type) {
+      const errEl = document.getElementById("lockError");
+      const userObj = getUserObj();
+      errEl.textContent = "";
+
+      const auth = getAuthConfig();
+
+      if (!auth || !auth.hash) {
+        if (!tempSetupSecret) {
+          tempSetupSecret = secret;
+          pinBuffer = "";
+          updatePinDots();
+          document.getElementById("lockSubtitle").textContent = `أعد إدخال الرمز أو كلمة المرور لتأكيد حساب ${userObj.name}`;
+          return;
+        }
+        if (secret !== tempSetupSecret) {
+          tempSetupSecret = "";
+          pinBuffer = "";
+          updatePinDots();
+          errEl.textContent = "الرمزان غير متطابقين، ابدأ من جديد";
+          document.getElementById("lockSubtitle").textContent = `اختر رمز PIN من 4 أرقام لحساب ${userObj.name}`;
+          return;
+        }
+        const h = await hashSecret(secret);
+        setAuthConfig({ type, hash: h });
+        tempSetupSecret = "";
+        unlockApp();
+        return;
+      }
+
+      const h = await hashSecret(secret);
+      if (h === auth.hash) {
+        unlockApp();
+      } else {
+        failedAttempts += 1;
+        pinBuffer = "";
+        updatePinDots();
+        errEl.textContent = `رمز المرور غير صحيح لحساب ${userObj.name} (محاولة خاطئة #${failedAttempts})`;
+      }
+    }
+
+    function skipPassSetup() {
+      const auth = getAuthConfig();
+      if (auth && auth.hash) return;
+      unlockApp();
+    }
+
+    function resetPasscodePrompt() {
+      const userObj = getUserObj();
+      const auth = getAuthConfig();
+      if (!auth || !auth.hash) {
+        initLockScreen();
+        return;
+      }
+      if (confirm(`تنبيه: إعادة الضبط ستلغي كلمة السر الحالية لحساب ${userObj.name} فقط. هل أنت متأكد؟`)) {
+        setAuthConfig(null);
+        failedAttempts = 0;
+        initLockScreen();
+      }
+    }
+
+    function openPassChangeModal() {
+      const auth = getAuthConfig();
+      const curGroup = document.getElementById("currentPassGroup");
+      document.getElementById("passModalTitle").textContent = `تعيين أو تغيير كلمة السر • ${getUserObj().name}`;
+      document.getElementById("currentPassInput").value = "";
+      document.getElementById("newPassValue").value = "";
+      document.getElementById("confirmPassValue").value = "";
+      if (auth && auth.hash) {
+        curGroup.classList.remove("app-hidden");
+      } else {
+        curGroup.classList.add("app-hidden");
+      }
+      document.getElementById("passModal").classList.remove("app-hidden");
+    }
+
+    function closePassModal() {
+      document.getElementById("passModal").classList.add("app-hidden");
+    }
+
+    async function saveNewPasscode() {
+      const auth = getAuthConfig();
+      if (auth && auth.hash) {
+        const curVal = document.getElementById("currentPassInput").value.trim();
+        if (!curVal) {
+          alert("يجب إدخال كلمة السر الحالية لتغييرها.");
+          return;
+        }
+        const curHash = await hashSecret(curVal);
+        if (curHash !== auth.hash) {
+          alert("كلمة السر الحالية غير صحيحة.");
+          return;
+        }
+      }
+
+      const type = document.getElementById("newPassType").value;
+      const v1 = document.getElementById("newPassValue").value.trim();
+      const v2 = document.getElementById("confirmPassValue").value.trim();
+
+      if (!v1) {
+        alert("يرجى إدخال كلمة السر أو الرمز.");
+        return;
+      }
+      if (type === "pin" && !/^\d{4}$/.test(v1)) {
+        alert("رمز PIN يجب أن يتكون من 4 أرقام بالضبط.");
+        return;
+      }
+      if (v1 !== v2) {
+        alert("كلمة السر والتأكيد غير متطابقين.");
+        return;
+      }
+
+      const h = await hashSecret(v1);
+      setAuthConfig({ type, hash: h });
+      closePassModal();
+      updateSecurityStatus();
+      alert(`تم حفظ كلمة السر الخاصة بحساب ${getUserObj().name} بنجاح.`);
+    }
+
+    async function disablePasscode() {
+      const userObj = getUserObj();
+      const auth = getAuthConfig();
+      if (!auth || !auth.hash) {
+        alert(`لا توجد كلمة سر مفعلة حالياً لحساب ${userObj.name}.`);
+        return;
+      }
+      const curVal = prompt(`أدخل كلمة السر الحالية لحساب ${userObj.name} لإلغائها:`);
+      if (curVal === null) return;
+      const curHash = await hashSecret(curVal.trim());
+      if (curHash !== auth.hash) {
+        alert("كلمة السر غير صحيحة، لم يتم الإلغاء.");
+        return;
+      }
+      setAuthConfig(null);
+      updateSecurityStatus();
+      alert(`تم إلغاء كلمة السر لحساب ${userObj.name}.`);
+    }
+
+    function updateSecurityStatus() {
+      const userObj = getUserObj();
+      const auth = getAuthConfig();
+      const el = document.getElementById("securityStatusText");
+      if (!auth || !auth.hash) {
+        el.textContent = `حساب (${userObj.name}): غير مقفل بكلمة سر حالياً.`;
+      } else {
+        el.textContent = auth.type === "pin"
+          ? `حساب (${userObj.name}): محمي برمز PIN مكون من 4 أرقام.`
+          : `حساب (${userObj.name}): محمي بكلمة مرور نصية.`;
+      }
+    }
+
+    function toUSD(amount, currency) {
+      const num = Number(amount) || 0;
+      const rate = Number(state.rates[currency]) || 1;
+      if (currency === "GOLD_24" || currency === "GOLD_21") {
+        return num * rate;
+      }
+      if (currency === "USD") return num;
+      return rate > 0 ? num / rate : 0;
+    }
+
+    function fromUSD(usdAmount, targetCurrency) {
+      const usd = Number(usdAmount) || 0;
+      const rate = Number(state.rates[targetCurrency]) || 1;
+      if (targetCurrency === "GOLD_24" || targetCurrency === "GOLD_21") {
+        return rate > 0 ? usd / rate : 0;
+      }
+      if (targetCurrency === "USD") return usd;
+      return usd * rate;
+    }
+
+    function convertAmount(amount, fromCurr, toCurr) {
+      if (fromCurr === toCurr) return Number(amount) || 0;
+      return fromUSD(toUSD(amount, fromCurr), toCurr);
+    }
+
+    function formatNum(val, decimals = 2) {
+      const n = Number(val) || 0;
+      return n.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatMoney(amount, currency) {
+      const isGold = currency === "GOLD_24" || currency === "GOLD_21";
+      const dec = isGold ? 2 : (currency === "SYP" ? 0 : 2);
+      return `${formatNum(amount, dec)} ${CURRENCY_SHORT[currency] || currency}`;
+    }
+
+    function changeBaseCurrency(curr) {
+      state.baseCurrency = curr;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("app-hidden", panel.id !== "tab-" + tabName);
+      });
+      if (tabName === "chat") {
+        renderChatMessages();
+        pullChatMessages(true);
+      }
+    }
+
+    function renderAll() {
+      updateUserChipsUI();
+      document.getElementById("baseCurrencySelect").value = state.baseCurrency;
+      populateLocationSelects();
+      populateRatesForm();
+      renderDashboard();
+      renderEntries();
+      renderChatMessages();
+      renderLocationsTags();
+      updateSecurityStatus();
+      updateCloudSyncUI();
+      updateMarketStatusUI();
+    }
+
+    function populateLocationSelects() {
+      const entryLoc = document.getElementById("entryLocation");
+      const filterLoc = document.getElementById("filterLocation");
+      const currentFilter = filterLoc.value;
+
+      entryLoc.innerHTML = state.locations.map(l =>
+        `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} (${escapeHtml(l.group)})</option>`
+      ).join("");
+
+      filterLoc.innerHTML = `<option value="ALL">كل الأماكن والجهات</option>` +
+        state.locations.map(l =>
+          `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`
+        ).join("");
+
+      if ([...filterLoc.options].some(o => o.value === currentFilter)) {
+        filterLoc.value = currentFilter;
+      }
+    }
+
+    function getLocationName(locId) {
+      const found = state.locations.find(l => l.id === locId);
+      return found ? found.name : "مكان غير محدد";
+    }
+
+    function renderDashboard() {
+      const base = state.baseCurrency;
+      let totalUSD = 0;
+      let zakatUSD = 0;
+
+      const byCurr = {};
+      const byLoc = {};
+
+      state.entries.forEach(e => {
+        const amt = Number(e.amount) || 0;
+        const usd = toUSD(amt, e.currency);
+        totalUSD += usd;
+        if (e.zakatEligible !== false) {
+          zakatUSD += usd;
+        }
+
+        if (!byCurr[e.currency]) byCurr[e.currency] = 0;
+        byCurr[e.currency] += amt;
+
+        if (!byLoc[e.locationId]) byLoc[e.locationId] = 0;
+        byLoc[e.locationId] += usd;
+      });
+
+      const totalInBase = fromUSD(totalUSD, base);
+      const zakatPoolInBase = fromUSD(zakatUSD, base);
+
+      const nisabUSD = 85 * (Number(state.rates.GOLD_24) || 0);
+      const nisabInBase = fromUSD(nisabUSD, base);
+
+      const dueUSD = zakatUSD * ZAKAT_RATE;
+      const dueInBase = fromUSD(dueUSD, base);
+      const reachedNisab = nisabUSD > 0 && zakatUSD >= nisabUSD;
+
+      document.getElementById("heroTotalAmount").textContent = formatMoney(totalInBase, base);
+      document.getElementById("zakatEligibleAmount").textContent = formatMoney(zakatPoolInBase, base);
+      document.getElementById("entriesCountStat").textContent = String(state.entries.length);
+      document.getElementById("nisabAmountStat").textContent = formatMoney(nisabInBase, base);
+
+      const zakatTitleEl = document.getElementById("zakatStatusTitle");
+      const zakatDueEl = document.getElementById("zakatDueText");
+      const zakatNoteEl = document.getElementById("zakatNoteText");
+
+      zakatTitleEl.textContent = reachedNisab
+        ? "💰 الزكاة السنوية المحسوبة (2.6% • فوق النصاب)"
+        : "💰 الزكاة السنوية المحسوبة (2.6% • دون اشتراط النصاب)";
+      zakatDueEl.textContent = formatMoney(dueInBase, base);
+      zakatNoteEl.textContent = `يعادل تقريباً: ${formatMoney(dueUSD, "USD")} • ${formatMoney(fromUSD(dueUSD, "EGP"), "EGP")} • ${formatMoney(fromUSD(dueUSD, "SYP"), "SYP")} • ${formatMoney(fromUSD(dueUSD, "GOLD_24"), "GOLD_24")} (النصاب المرجعي 85 جم عيار 24 = ${formatMoney(nisabInBase, base)})`;
+
+      const currContainer = document.getElementById("currencyBreakdown");
+      const currKeys = Object.keys(byCurr).filter(k => byCurr[k] !== 0);
+      if (!currKeys.length) {
+        currContainer.innerHTML = `<div class="empty-state">لا توجد أرصدة مسجلة بعد. اضغط "+ بند جديد" للبدء.</div>`;
+      } else {
+        currContainer.innerHTML = currKeys.map(c => {
+          const conv = convertAmount(byCurr[c], c, base);
+          return `
+            <div class="breakdown-item">
+              <div class="name">${escapeHtml(CURRENCY_LABELS[c] || c)}</div>
+              <div class="orig">${formatMoney(byCurr[c], c)}</div>
+              <div class="conv">يعادل: ${formatMoney(conv, base)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const locContainer = document.getElementById("locationBreakdown");
+      const locKeys = Object.keys(byLoc).filter(k => Math.abs(byLoc[k]) > 0.0001);
+      if (!locKeys.length) {
+        locContainer.innerHTML = `<div class="empty-state">ستظهر هنا الأرصدة موزعة حسب البيت والبنك والأشخاص في مصر وسوريا.</div>`;
+      } else {
+        locContainer.innerHTML = locKeys.map(locId => {
+          const locValInBase = fromUSD(byLoc[locId], base);
+          return `
+            <div class="breakdown-item">
+              <div class="name">${escapeHtml(getLocationName(locId))}</div>
+              <div class="orig">${formatMoney(locValInBase, base)}</div>
+              <div class="conv">مقوّم بـ ${CURRENCY_SHORT[base]}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderEntries() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const fCurr = document.getElementById("filterCurrency").value;
+      const fLoc = document.getElementById("filterLocation").value;
+      const listEl = document.getElementById("entriesList");
+
+      const filtered = state.entries.filter(e => {
+        if (fCurr !== "ALL" && e.currency !== fCurr) return false;
+        if (fLoc !== "ALL" && e.locationId !== fLoc) return false;
+        if (q) {
+          const hay = [
+            e.title,
+            e.holder,
+            e.notes,
+            getLocationName(e.locationId),
+            CURRENCY_LABELS[e.currency]
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">لا توجد تبنيدات مطابقة للبحث أو الفلتر الحالي.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(e => {
+        const convBase = convertAmount(e.amount, e.currency, state.baseCurrency);
+        return `
+          <div class="entry-item">
+            <div class="entry-top">
+              <div>
+                <div class="entry-title">${escapeHtml(e.title)}</div>
+                ${e.holder ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">الجهة / الشخص: <strong>${escapeHtml(e.holder)}</strong></div>` : ""}
+                ${e.notes ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${escapeHtml(e.notes)}</div>` : ""}
+              </div>
+              <div class="entry-amount">
+                <div>${formatMoney(e.amount, e.currency)}</div>
+                <div style="font-size:11.5px;color:var(--muted);font-weight:600;">≈ ${formatMoney(convBase, state.baseCurrency)}</div>
+              </div>
+            </div>
+
+            <div class="entry-meta">
+              <span class="badge">${escapeHtml(getLocationName(e.locationId))}</span>
+              <span class="badge neutral">${escapeHtml(CURRENCY_LABELS[e.currency] || e.currency)}</span>
+              <span class="badge ${e.zakatEligible !== false ? "warn" : "neutral"}">${e.zakatEligible !== false ? "خاضع للزكاة" : "غير خاضع للزكاة"}</span>
+            </div>
+
+            <div class="entry-actions">
+              <input id="delta_${e.id}" type="number" step="any" min="0" class="quick-delta-input" placeholder="مبلغ تعديل" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="adjustEntry('${e.id}', 1)">+ إضافة</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustEntry('${e.id}', -1)">- سحب</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openEntryModal('${e.id}')">تعديل</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openEntryModal(entryId = null) {
+      populateLocationSelects();
+      const modal = document.getElementById("entryModal");
+      const titleEl = document.getElementById("entryModalTitle");
+      document.getElementById("editEntryId").value = "";
+      document.getElementById("entryTitle").value = "";
+      document.getElementById("entryAmount").value = "";
+      document.getElementById("entryCurrency").value = "EGP";
+      document.getElementById("entryLocation").value = state.locations[0]?.id || "";
+      document.getElementById("entryHolder").value = "";
+      document.getElementById("entryNotes").value = "";
+      document.getElementById("entryZakatEligible").checked = true;
+
+      if (entryId) {
+        const found = state.entries.find(x => x.id === entryId);
+        if (found) {
+          titleEl.textContent = "تعديل التبنيدة";
+          document.getElementById("editEntryId").value = found.id;
+          document.getElementById("entryTitle").value = found.title;
+          document.getElementById("entryAmount").value = found.amount;
+          document.getElementById("entryCurrency").value = found.currency;
+          document.getElementById("entryLocation").value = found.locationId;
+          document.getElementById("entryHolder").value = found.holder || "";
+          document.getElementById("entryNotes").value = found.notes || "";
+          document.getElementById("entryZakatEligible").checked = found.zakatEligible !== false;
+        }
+      } else {
+        titleEl.textContent = "إضافة تبنيدة جديدة";
+      }
+
+      modal.classList.remove("app-hidden");
+    }
+
+    function closeEntryModal() {
+      document.getElementById("entryModal").classList.add("app-hidden");
+    }
+
+    function saveEntry(ev) {
+      ev.preventDefault();
+      const existingId = document.getElementById("editEntryId").value;
+      const id = existingId || ("ent_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+      const title = document.getElementById("entryTitle").value.trim();
+      const amount = Number(document.getElementById("entryAmount").value);
+      const currency = document.getElementById("entryCurrency").value;
+      const locationId = document.getElementById("entryLocation").value;
+      const holder = document.getElementById("entryHolder").value.trim();
+      const notes = document.getElementById("entryNotes").value.trim();
+      const zakatEligible = document.getElementById("entryZakatEligible").checked;
+
+      if (!title || isNaN(amount) || amount < 0) {
+        alert("يرجى إدخال اسم التبنيدة ومبلغ صحيح.");
+        return;
+      }
+
+      const prevEntry = existingId ? state.entries.find(x => x.id === existingId) : null;
+      const isDeposit = !prevEntry ? amount > 0 : amount > (Number(prevEntry.amount) || 0);
+
+      const payload = {
+        id,
+        title,
+        amount,
+        currency,
+        locationId,
+        holder,
+        notes,
+        zakatEligible,
+        updatedAt: new Date().toISOString()
+      };
+
+      const idx = state.entries.findIndex(x => x.id === id);
+      if (idx >= 0) state.entries[idx] = payload;
+      else state.entries.unshift(payload);
+
+      saveState();
+      closeEntryModal();
+      renderAll();
+      if (isDeposit) playDepositSound();
+    }
+
+    function adjustEntry(entryId, sign) {
+      const inp = document.getElementById("delta_" + entryId);
+      const delta = Number(inp?.value);
+      if (!delta || delta <= 0) {
+        alert("أدخل قيمة موجبة أولاً للإضافة أو السحب.");
+        return;
+      }
+      const entry = state.entries.find(x => x.id === entryId);
+      if (!entry) return;
+      const nextVal = (Number(entry.amount) || 0) + (sign * delta);
+      if (nextVal < 0) {
+        alert("لا يمكن أن يصبح الرصيد أقل من صفر.");
+        return;
+      }
+      entry.amount = nextVal;
+      entry.updatedAt = new Date().toISOString();
+      inp.value = "";
+      saveState();
+      renderAll();
+      if (sign > 0) playDepositSound();
+    }
+
+    function deleteEntry(entryId) {
+      let confirmed = true;
+      try {
+        confirmed = window.confirm("هل تريد حذف هذه التبنيدة؟");
+      } catch (e) {
+        confirmed = true;
+      }
+      if (!confirmed) return;
+
+      state.entries = state.entries.filter(x => x.id !== entryId);
+      saveState();
+      renderAll();
+    }
+
+    function populateRatesForm() {
+      ["EGP", "SYP", "EUR", "TRY", "GOLD_24", "GOLD_21"].forEach(k => {
+        const el = document.getElementById("rate_" + k);
+        if (el) el.value = state.rates[k];
+      });
+    }
+
+    function saveRatesFromForm() {
+      ["EGP", "SYP", "EUR", "TRY", "GOLD_24", "GOLD_21"].forEach(k => {
+        const v = Number(document.getElementById("rate_" + k).value);
+        if (v > 0) state.rates[k] = v;
+      });
+      saveState();
+      renderAll();
+      alert("تم تحديث الأسعار وحساب الإجمالي والزكاة.");
+    }
+
+    function addCustomLocation() {
+      const nameInput = document.getElementById("newLocationName");
+      const groupSelect = document.getElementById("newLocationGroup");
+      const name = nameInput.value.trim();
+      if (!name) {
+        alert("اكتب اسم المكان أو الجهة أولاً.");
+        return;
+      }
+      state.locations.push({
+        id: "loc_" + Date.now(),
+        name,
+        group: groupSelect.value
+      });
+      nameInput.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function renderLocationsTags() {
+      const el = document.getElementById("locationsTags");
+      el.innerHTML = state.locations.map(l =>
+        `<span class="badge neutral">${escapeHtml(l.name)} • ${escapeHtml(l.group)}</span>`
+      ).join("");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, `khazeena_${currentUserId}_${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function exportCSV() {
+      const headers = ["العنوان", "المبلغ", "العملة", "المكان", "الجهة_الشخص", "خاضع_للزكاة", "ملاحظات"];
+      const rows = state.entries.map(e => [
+        e.title,
+        e.amount,
+        CURRENCY_SHORT[e.currency] || e.currency,
+        getLocationName(e.locationId),
+        e.holder || "",
+        e.zakatEligible !== false ? "نعم" : "لا",
+        e.notes || ""
+      ]);
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      downloadBlob(blob, `khazeena_${currentUserId}_${new Date().toISOString().slice(0, 10)}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || typeof data !== "object") throw new Error("Invalid format");
+          state = normalizeState(data);
+          saveState();
+          renderAll();
+          alert("تمت استعادة النسخة الاحتياطية بنجاح.");
+        } catch (err) {
+          alert("تعذر قراءة ملف النسخة الاحتياطية. تأكد من أنه ملف JSON سليم.");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      ev.target.value = "";
+    }
+
+    function loadSampleData() {
+      if (state.entries.length && !confirm("سيتم إضافة بنود تجريبية إلى القائمة الحالية. هل تريد المتابعة؟")) return;
+      const sample = [
+        { id: "s1_" + Date.now(), title: "كاش البيت في القاهرة", amount: 45000, currency: "EGP", locationId: "loc_eg_home", holder: "", notes: "نقدي طوارئ", zakatEligible: true },
+        { id: "s2_" + Date.now(), title: "حساب بنكي في مصر", amount: 3200, currency: "USD", locationId: "loc_eg_bank", holder: "بنك مصر", notes: "", zakatEligible: true },
+        { id: "s3_" + Date.now(), title: "أمانة مع والدي في سوريا", amount: 1500, currency: "USD", locationId: "loc_sy_dad", holder: "والدي", notes: "", zakatEligible: true },
+        { id: "s4_" + Date.now(), title: "مبلغ عند صديق في سوريا", amount: 800, currency: "USD", locationId: "loc_sy_friend", holder: "صديقي", notes: "", zakatEligible: true },
+        { id: "s5_" + Date.now(), title: "ذهب عيار 21", amount: 35, currency: "GOLD_21", locationId: "loc_eg_home", holder: "", notes: "غرامات ذهب", zakatEligible: true }
+      ];
+      state.entries = [...sample, ...state.entries];
+      saveState();
+      renderAll();
+    }
+
+    function clearAllEntries() {
+      if (!confirm("هل أنت متأكد من مسح جميع التبنيدات؟ يفضل أخذ نسخة احتياطية أولاً.")) return;
+      state.entries = [];
+      saveState();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkIndicator();
+      pullAndSyncCloud(true, false);
+      pullChatMessages(true);
+      if (isUnlocked && isAutoMarketEnabled()) {
+        fetchLiveMarketRates(true);
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      updateNetworkIndicator();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (isUnlocked && getAuthConfig()?.hash) {
+          showLockScreen();
+        }
+      } else if (isUnlocked) {
+        updateNetworkIndicator();
+        pullAndSyncCloud(true, true);
+        pullChatMessages(true);
+        if (isAutoMarketEnabled()) {
+          fetchLiveMarketRates(true);
+        }
+      }
+    });
+
+    updateNetworkIndicator();
+    initLockScreen();
+  </script>
+</body>
+</html>
